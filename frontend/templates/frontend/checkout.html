@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Checkout</h3>
+<p>Payment method: <strong>Mock Payment</strong> (always succeeds)</p>
+<button class="btn btn-primary" onclick="placeOrder()">Place Order</button>
+<script>
+async function placeOrder(){
+  const r = await api('orders/', {method:'POST'});
+  const data = await r.json();
+  if(r.ok){
+    window.location = `/orders/success/${data.id}/`;
+  }else{
+    alert(data.detail || 'Failed');
+  }
+}
+</script>
+{% endblock %}

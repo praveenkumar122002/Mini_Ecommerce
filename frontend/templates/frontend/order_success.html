@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Order placed successfully!</h3>
+<p>Order ID: {{ oid }}</p>
+<p>
+  <a target="_blank" class="btn btn-outline-secondary" href="{% url 'download_receipt' oid %}">
+    Download Receipt (PDF)
+  </a>
+</p>
+<a href="/" class="btn btn-primary">Continue shopping</a>
+{% endblock %}

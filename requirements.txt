@@ -1,0 +1,9 @@
+Django>=5.0,<6
+djangorestframework>=3.15
+djangorestframework-simplejwt>=5.3
+drf-spectacular>=0.27
+psycopg2-binary>=2.9
+Pillow>=10.3
+celery>=5.4
+redis>=5.0
+xhtml2pdf>=0.2

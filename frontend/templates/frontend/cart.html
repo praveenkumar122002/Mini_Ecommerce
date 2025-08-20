@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Your Cart</h3>
+<table class="table" id="cart"></table>
+<div class="text-end">
+  <a href="/checkout/" class="btn btn-success">Proceed to Checkout</a>
+</div>
+<script>
+async function loadCart(){
+  const r = await api('cart/');
+  if(!r.ok){ document.getElementById('cart').innerHTML='Login required'; return; }
+  const items = await r.json();
+  let total = 0;
+  const rows = items.map(it=>{
+    const line = it.product.price*it.quantity;
+    total += line;
+    return `<tr>
+      <td>${it.product.name}</td>
+      <td>₹${it.product.price}</td>
+      <td><input type="number" min="1" value="${it.quantity}" onchange="updateItem(${it.id}, this.value)"></td>
+      <td>₹${line.toFixed(2)}</td>
+      <td><button class="btn btn-sm btn-danger" onclick="removeItem(${it.id})">Remove</button></td>
+    </tr>`;
+  }).join('');
+  document.getElementById('cart').innerHTML = `
+    <thead><tr><th>Product</th><th>Price</th><th>Qty</th><th>Line</th><th></th></tr></thead>
+    <tbody>${rows}</tbody>
+    <tfoot><tr><th colspan="3" class="text-end">Total</th><th>₹${total.toFixed(2)}</th><th></th></tr></tfoot>`;
+}
+async function updateItem(id, qty){
+  await api(`cart/${id}/`, {method:'PATCH', body:JSON.stringify({quantity:parseInt(qty)})});
+  loadCart();
+}
+async function removeItem(id){
+  await api(`cart/${id}/`, {method:'DELETE'});
+  loadCart();
+}
+loadCart();
+</script>
+{% endblock %}

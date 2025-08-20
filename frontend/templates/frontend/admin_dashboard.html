@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Admin Dashboard (Custom)</h3>
+<p>Requires a staff user.</p>
+
+<h5>Categories</h5>
+<div id="cats"></div>
+<input class="form-control mb-2" id="newcat" placeholder="New category name">
+<button class="btn btn-sm btn-secondary mb-3" onclick="addCat()">Add</button>
+
+<h5>Products</h5>
+<div id="prods"></div>
+
+<script>
+async function loadCats(){
+  const r = await api('categories/');
+  const cats = await r.json();
+  document.getElementById('cats').innerHTML = cats.map(c => `<span class="badge text-bg-info me-1">${c.name}</span>`).join('');
+}
+async function addCat(){
+  const name = document.getElementById('newcat').value.trim();
+  if(!name) return;
+  const r = await api('categories/', {method:'POST', body:JSON.stringify({name})});
+  if(r.ok) loadCats();
+}
+async function loadProds(){
+  const r = await api('products/');
+  const prods = await r.json();
+  document.getElementById('prods').innerHTML = prods.map(p=>`
+    <div class="border rounded p-2 mb-2 d-flex justify-content-between align-items-center">
+      <div><strong>${p.name}</strong> — ₹${p.price} — ${p.category?.name||''}</div>
+      <div>
+        <a class="btn btn-sm btn-outline-primary" href="/product/${p.id}/">View</a>
+        <a class="btn btn-sm btn-outline-warning" href="/dashboard/products/${p.id}/edit/">Edit</a>
+        <button class="btn btn-sm btn-outline-danger" onclick="delProd(${p.id})">Delete</button>
+      </div>
+    </div>`).join('');
+}
+
+async function delProd(id){
+  const r = await api(`products/${id}/`, {method:'DELETE'});
+  if(r.status===204) loadProds();
+}
+
+loadCats(); loadProds();
+</script>
+{% endblock %}
+
